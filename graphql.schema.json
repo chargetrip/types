@@ -5990,7 +5990,7 @@
           },
           {
             "name": "via",
-            "description": "Via points of a route.",
+            "description": "Via points of a route. Limited to 25 points.",
             "args": [],
             "type": {
               "kind": "LIST",
@@ -6154,7 +6154,7 @@
           },
           {
             "name": "via",
-            "description": "Intermediate via points along the route.",
+            "description": "Intermediate via points along the route. Limited to 25 points.",
             "type": {
               "kind": "LIST",
               "name": null,
@@ -6304,7 +6304,7 @@
           },
           {
             "name": "via",
-            "description": "Via points of a route.",
+            "description": "Optional via points of a route. Limited to 25 points.",
             "args": [],
             "type": {
               "kind": "LIST",
@@ -6516,7 +6516,7 @@
           },
           {
             "name": "via",
-            "description": "Optional via points of a route.",
+            "description": "Optional via points of a route. Limited to 25 points.",
             "type": {
               "kind": "LIST",
               "name": null,
@@ -6722,7 +6722,7 @@
           },
           {
             "name": "via",
-            "description": "Optional via points of a route.",
+            "description": "Optional via points of a route. Limited to 25 points.",
             "args": [],
             "type": {
               "kind": "LIST",
@@ -6870,7 +6870,7 @@
           },
           {
             "name": "via",
-            "description": "Optional via points of a route.",
+            "description": "Optional via points of a route. Limited to 25 points.",
             "type": {
               "kind": "LIST",
               "name": null,
@@ -9082,6 +9082,92 @@
       },
       {
         "kind": "OBJECT",
+        "name": "DrivingPreferencesMaximumSpeed",
+        "description": null,
+        "fields": [
+          {
+            "name": "value",
+            "description": "Numeric value of the user-defined maximum speed.",
+            "args": [],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "Float",
+                "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "type",
+            "description": "Unit in which speed is measured.",
+            "args": [],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "ENUM",
+                "name": "SpeedUnit",
+                "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          }
+        ],
+        "inputFields": null,
+        "interfaces": [],
+        "enumValues": null,
+        "possibleTypes": null
+      },
+      {
+        "kind": "INPUT_OBJECT",
+        "name": "DrivingPreferencesMaximumSpeedInput",
+        "description": null,
+        "fields": null,
+        "inputFields": [
+          {
+            "name": "value",
+            "description": "Numeric value of the user-defined maximum speed.",
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "Float",
+                "ofType": null
+              }
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "type",
+            "description": "Unit in which speed is measured.",
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "ENUM",
+                "name": "SpeedUnit",
+                "ofType": null
+              }
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          }
+        ],
+        "interfaces": null,
+        "enumValues": null,
+        "possibleTypes": null
+      },
+      {
+        "kind": "OBJECT",
         "name": "EVSE",
         "description": "EVSE data which extends OCPI EVSE.",
         "fields": [
@@ -11219,7 +11305,7 @@
           },
           {
             "name": "custom",
-            "description": "[BETA] Custom weather conditions applied to the isoline. Only present when `type` is set to `CUSTOM`.",
+            "description": "Custom weather conditions applied to the isoline. If specified, overrides `weather.type`.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -11373,7 +11459,7 @@
           },
           {
             "name": "custom",
-            "description": "[BETA] Custom weather conditions to apply within the isoline. Required only when `type` is `CUSTOM`. Must be omitted for other weather types.",
+            "description": "Custom weather conditions to apply within the isoline. If specified, overrides `weather.type`.",
             "type": {
               "kind": "INPUT_OBJECT",
               "name": "IsolineWeatherCustomConditionsInput",
@@ -13387,32 +13473,8 @@
         "description": null,
         "fields": [
           {
-            "name": "speed_factor",
-            "description": "Factor to adjust the route's calculated average speed. Accepts values between 0.80 and 1.20. 1.0 is neutral. Values below 1.0 reduce speed (e.g. 0.95 is -5%), values above increase it. If provided in combination with style, this overrides the speed factor implied by the selected 'style'.",
-            "args": [],
-            "type": {
-              "kind": "SCALAR",
-              "name": "Float",
-              "ofType": null
-            },
-            "isDeprecated": false,
-            "deprecationReason": null
-          },
-          {
-            "name": "maximum_speed",
-            "description": "Maximum speed to consider when generating the route. In the segments where legal speed is lower than this value, the legal speed will be used instead. If provided in combination with 'style, this overrides the maximum speed implied by the selected 'style'.",
-            "args": [],
-            "type": {
-              "kind": "OBJECT",
-              "name": "MaximumSpeed",
-              "ofType": null
-            },
-            "isDeprecated": false,
-            "deprecationReason": null
-          },
-          {
             "name": "style",
-            "description": "Defines a driving style. If provided in combination with 'maximum_speed' or 'speed_factor', those values override the values defined by the selected 'style'.",
+            "description": "Route driving style. If `driving_preferences.custom` is specified, it overrides values implied by the selected `style`.",
             "args": [],
             "type": {
               "kind": "ENUM",
@@ -13421,6 +13483,42 @@
             },
             "isDeprecated": false,
             "deprecationReason": null
+          },
+          {
+            "name": "custom",
+            "description": "[BETA] Custom driving style configuration. If specified, overrides `driving_preferences.style`.",
+            "args": [],
+            "type": {
+              "kind": "OBJECT",
+              "name": "RouteDrivingPreferencesCustom",
+              "ofType": null
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "speed_factor",
+            "description": "Factor to adjust the route's calculated average speed. Accepts values between 0.80 and 1.20. 1.0 is neutral. Values below 1.0 reduce speed (e.g. 0.95 is -5%), values above increase it. If provided in combination with `style`, this overrides the speed factor implied by the selected `style`.",
+            "args": [],
+            "type": {
+              "kind": "SCALAR",
+              "name": "Float",
+              "ofType": null
+            },
+            "isDeprecated": true,
+            "deprecationReason": "In favor of `driving_preferences.custom.speed_factor`."
+          },
+          {
+            "name": "maximum_speed",
+            "description": "Maximum speed to consider when generating the route. In the segments where legal speed is lower than this value, the legal speed will be used instead. If provided in combination with `style`, this overrides the maximum speed implied by the selected `style`.",
+            "args": [],
+            "type": {
+              "kind": "OBJECT",
+              "name": "MaximumSpeed",
+              "ofType": null
+            },
+            "isDeprecated": true,
+            "deprecationReason": "In favor of `driving_preferences.custom.maximum_speed`."
           }
         ],
         "inputFields": null,
@@ -13435,8 +13533,32 @@
         "fields": null,
         "inputFields": [
           {
+            "name": "style",
+            "description": "[BETA] Route driving style. If `driving_preferences.custom` is specified, it overrides values implied by the selected `style`.",
+            "type": {
+              "kind": "ENUM",
+              "name": "RouteDrivingStyle",
+              "ofType": null
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "custom",
+            "description": "[BETA] Custom driving style configuration. If specified, overrides `driving_preferences.style`.",
+            "type": {
+              "kind": "INPUT_OBJECT",
+              "name": "RouteDrivingPreferencesCustomInput",
+              "ofType": null
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
             "name": "speed_factor",
-            "description": "[BETA] Factor to adjust the route's calculated average speed. Accepts values between 0.80 and 1.20. 1.0 is neutral. Values below 1.0 reduce speed (e.g. 0.95 is -5%), values above increase it. If provided in combination with style, this overrides the speed factor implied by the selected 'style'.",
+            "description": "[BETA] Factor to adjust the route's calculated average speed. Accepts values between 0.80 and 1.20. 1.0 is neutral. Values below 1.0 reduce speed (e.g. 0.95 is -5%), values above increase it. If provided in combination with `style`, this overrides the speed factor implied by the selected `style`.",
             "type": {
               "kind": "SCALAR",
               "name": "Float",
@@ -13448,22 +13570,10 @@
           },
           {
             "name": "maximum_speed",
-            "description": "[BETA] Maximum speed to consider when generating the route. In the segments where legal speed is lower than this value, the legal speed will be used instead. If provided in combination with 'style, this overrides the maximum speed implied by the selected 'style'.",
+            "description": "[BETA] Maximum speed to consider when generating the route. In the segments where legal speed is lower than this value, the legal speed will be used instead. If provided in combination with `style`, this overrides the maximum speed implied by the selected `style`.",
             "type": {
               "kind": "INPUT_OBJECT",
               "name": "MaximumSpeedInput",
-              "ofType": null
-            },
-            "defaultValue": null,
-            "isDeprecated": false,
-            "deprecationReason": null
-          },
-          {
-            "name": "style",
-            "description": "[BETA] Defines a driving style. If provided in combination with 'maximum_speed' or 'speed_factor', those values override the values defined by the selected 'style'.",
-            "type": {
-              "kind": "ENUM",
-              "name": "RouteDrivingStyle",
               "ofType": null
             },
             "defaultValue": null,
@@ -14977,7 +15087,7 @@
           },
           {
             "name": "custom",
-            "description": "[BETA] Custom weather conditions applied to the route. Only present when 'type' is set to 'CUSTOM'.",
+            "description": "Custom weather conditions applied to the route. If specified, overrides `weather.type`.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -16824,7 +16934,7 @@
           },
           {
             "name": "via",
-            "description": "Via points of a new route. If this field is not sent, the original via points will be used.",
+            "description": "Optional via points for the navigation session route. If not provided, the original via points will be used. Limited to 25 points.",
             "type": {
               "kind": "LIST",
               "name": null,
@@ -29126,8 +29236,67 @@
         "description": null,
         "fields": [
           {
+            "name": "style",
+            "description": "[BETA] Route driving style. If `driving_preferences.custom` is specified, it overrides values implied by the selected `style`.",
+            "args": [],
+            "type": {
+              "kind": "ENUM",
+              "name": "RouteDrivingStyle",
+              "ofType": null
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "custom",
+            "description": "[BETA] Custom driving style configuration. If specified, overrides `driving_preferences.style`.",
+            "args": [],
+            "type": {
+              "kind": "OBJECT",
+              "name": "RouteDrivingPreferencesCustom",
+              "ofType": null
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
             "name": "speed_factor",
             "description": "[BETA] Factor to adjust the route's calculated average speed. Accepts values between 0.80 and 1.20. 1.0 is neutral. Values below 1.0 reduce speed (e.g. 0.95 is -5%), values above increase it. If provided in combination with `style`, this overrides the speed factor implied by the selected `style`.",
+            "args": [],
+            "type": {
+              "kind": "SCALAR",
+              "name": "Float",
+              "ofType": null
+            },
+            "isDeprecated": true,
+            "deprecationReason": "In favor of `driving_preferences.custom.speed_factor`."
+          },
+          {
+            "name": "maximum_speed",
+            "description": "[BETA] Maximum speed to consider when generating the route. In the segments where legal speed is lower than this value, the legal speed will be used instead. If provided in combination with `style`, this overrides the maximum speed implied by the selected `style`.",
+            "args": [],
+            "type": {
+              "kind": "OBJECT",
+              "name": "MaximumSpeed",
+              "ofType": null
+            },
+            "isDeprecated": true,
+            "deprecationReason": "In favor of `driving_preferences.custom.maximum_speed`."
+          }
+        ],
+        "inputFields": null,
+        "interfaces": [],
+        "enumValues": null,
+        "possibleTypes": null
+      },
+      {
+        "kind": "OBJECT",
+        "name": "RouteDrivingPreferencesCustom",
+        "description": "Custom driving style configuration.",
+        "fields": [
+          {
+            "name": "speed_factor",
+            "description": "Factor to adjust the route's calculated average speed. Accepts values between 0.80 and 1.20. 1.0 is neutral. Values below 1.0 reduce speed (e.g. 0.95 is -5%), values above increase it.",
             "args": [],
             "type": {
               "kind": "SCALAR",
@@ -29139,23 +29308,11 @@
           },
           {
             "name": "maximum_speed",
-            "description": "[BETA] Maximum speed to consider when generating the route. In the segments where legal speed is lower than this value, the legal speed will be used instead. If provided in combination with `style`, this overrides the maximum speed implied by the selected `style`.",
+            "description": "Maximum speed to consider when generating the route. In the segments where legal speed is lower than this value, the legal speed will be used instead.",
             "args": [],
             "type": {
               "kind": "OBJECT",
-              "name": "MaximumSpeed",
-              "ofType": null
-            },
-            "isDeprecated": false,
-            "deprecationReason": null
-          },
-          {
-            "name": "style",
-            "description": "[BETA] Defines a driving style. If provided in combination with `maximum_speed` or `speed_factor`, those values override the values defined by the selected `style`.",
-            "args": [],
-            "type": {
-              "kind": "ENUM",
-              "name": "RouteDrivingStyle",
+              "name": "DrivingPreferencesMaximumSpeed",
               "ofType": null
             },
             "isDeprecated": false,
@@ -29169,10 +29326,69 @@
       },
       {
         "kind": "INPUT_OBJECT",
+        "name": "RouteDrivingPreferencesCustomInput",
+        "description": "Custom driving style configuration input.",
+        "fields": null,
+        "inputFields": [
+          {
+            "name": "speed_factor",
+            "description": "Factor to adjust the route's calculated average speed. Accepts values between 0.80 and 1.20. 1.0 is neutral. Values below 1.0 reduce speed (e.g. 0.95 is -5%), values above increase it.",
+            "type": {
+              "kind": "SCALAR",
+              "name": "Float",
+              "ofType": null
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "maximum_speed",
+            "description": "Maximum speed to consider when generating the route. In the segments where legal speed is lower than this value, the legal speed will be used instead.",
+            "type": {
+              "kind": "INPUT_OBJECT",
+              "name": "DrivingPreferencesMaximumSpeedInput",
+              "ofType": null
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          }
+        ],
+        "interfaces": null,
+        "enumValues": null,
+        "possibleTypes": null
+      },
+      {
+        "kind": "INPUT_OBJECT",
         "name": "RouteDrivingPreferencesInput",
         "description": null,
         "fields": null,
         "inputFields": [
+          {
+            "name": "style",
+            "description": "[BETA] Route driving style. If `driving_preferences.custom` is specified, it overrides values implied by the selected `style`.",
+            "type": {
+              "kind": "ENUM",
+              "name": "RouteDrivingStyle",
+              "ofType": null
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "custom",
+            "description": "[BETA] Custom driving style configuration. If specified, overrides `driving_preferences.style`.",
+            "type": {
+              "kind": "INPUT_OBJECT",
+              "name": "RouteDrivingPreferencesCustomInput",
+              "ofType": null
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
           {
             "name": "speed_factor",
             "description": "[BETA] Factor to adjust the route's calculated average speed. Accepts values between 0.80 and 1.20. 1.0 is neutral. Values below 1.0 reduce speed (e.g. 0.95 is -5%), values above increase it. If provided in combination with `style`, this overrides the speed factor implied by the selected `style`.",
@@ -29191,18 +29407,6 @@
             "type": {
               "kind": "INPUT_OBJECT",
               "name": "MaximumSpeedInput",
-              "ofType": null
-            },
-            "defaultValue": null,
-            "isDeprecated": false,
-            "deprecationReason": null
-          },
-          {
-            "name": "style",
-            "description": "[BETA] Defines a driving style. If provided in combination with `maximum_speed` or `speed_factor`, those values override the values defined by the selected `style`.",
-            "type": {
-              "kind": "ENUM",
-              "name": "RouteDrivingStyle",
               "ofType": null
             },
             "defaultValue": null,
@@ -29231,6 +29435,18 @@
           {
             "name": "sport",
             "description": "Higher average driving speed and higher energy consumption. Applies no speed limit and increases by 5% the route's average driving speed.",
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "fast",
+            "description": "Higher average driving speed. Uses legal speed limits but increases the route's normal average speed by 5% (`speed_factor`: 1.05).",
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "slow",
+            "description": "Lower average driving speed. Sets a speed limit of 110 km/h (68 mph) to all segments where a higher legal limit is allowed and reduces by 5% the route's normal average speed (`speed_factor`: 0.95 and `maximum_speed`: 110 km/h / 68 mph).",
             "isDeprecated": false,
             "deprecationReason": null
           }
@@ -38403,7 +38619,7 @@
           },
           {
             "name": "custom",
-            "description": "[BETA] Custom weather conditions applied to the route. Only present when `type` is set to `CUSTOM`.",
+            "description": "Custom weather conditions applied to the route. If specified, overrides `weather.type`.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -38557,7 +38773,7 @@
           },
           {
             "name": "custom",
-            "description": "[BETA] Custom weather conditions to apply to the route. Required only when `type` is `CUSTOM`. Must be omitted for other weather types.",
+            "description": "Custom weather conditions to apply to the route. If specified, overrides `weather.type`.",
             "type": {
               "kind": "INPUT_OBJECT",
               "name": "RouteWeatherCustomConditionsInput",
@@ -52918,19 +53134,19 @@
         "enumValues": [
           {
             "name": "summer",
-            "description": "Fixed seasonal preset representing typical summer weather conditions. Can't be used in combination with `weather.custom`.",
+            "description": "Fixed seasonal preset representing typical summer weather conditions.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "winter",
-            "description": "Fixed seasonal preset representing typical winter weather conditions. Can't be used in combination with `weather.custom`.",
+            "description": "Fixed seasonal preset representing typical winter weather conditions.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "actual",
-            "description": "A dynamic preset that uses real weather data based on the route's departure time. Can't be used in combination with `weather.custom`.",
+            "description": "A dynamic preset that uses real weather data based on the route's departure time.",
             "isDeprecated": false,
             "deprecationReason": null
           },

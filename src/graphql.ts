@@ -1264,7 +1264,7 @@ export type CreateConnectedVehicleOptions = {
 export type CreateMatchedRoute = {
   /** Vehicle used on a route. */
   vehicle: MatchedRouteVehicle;
-  /** Via points of a route. */
+  /** Via points of a route. Limited to 25 points. */
   via?: Maybe<Array<MatchedRouteVia>>;
   /** Chronological sequence of GPS points used for map-matching. Minimum 2. */
   points: Array<MatchedRoutePoint>;
@@ -1285,7 +1285,7 @@ export type CreateMatchedRouteInput = {
   vehicle: MatchedRouteVehicleInput;
   /** Chronological sequence of GPS points used for map-matching. Minimum 2. */
   points: Array<MatchedRoutePointInput>;
-  /** Intermediate via points along the route. */
+  /** Intermediate via points along the route. Limited to 25 points. */
   via?: Maybe<Array<MatchedRouteViaInput>>;
   /** Route departure time. Used to calculate the arrival time and, when 'weather.type' is 'ACTUAL',retrieve weather data. */
   departure_time?: Maybe<Scalars["DateTime"]>;
@@ -1308,7 +1308,7 @@ export type CreateRoute = {
   origin: RouteOriginFeaturePoint;
   /** Destination of a route. */
   destination: RouteDestinationFeaturePoint;
-  /** Via points of a route. */
+  /** Optional via points of a route. Limited to 25 points. */
   via?: Maybe<Array<RouteViaFeaturePoint>>;
   /** Operator preferences for a route. */
   operators?: Maybe<RouteOperatorPreferences>;
@@ -1343,7 +1343,7 @@ export type CreateRouteInput = {
   origin: RouteOriginFeaturePointInput;
   /** Destination of a route. */
   destination: RouteDestinationFeaturePointInput;
-  /** Optional via points of a route. */
+  /** Optional via points of a route. Limited to 25 points. */
   via?: Maybe<Array<RouteViaFeaturePointInput>>;
   /** Operator preferences and restrictions for route calculation. If not specified, excludes operators per project settings, but applies no operator ranking. */
   operators?: Maybe<RouteOperatorPreferencesInput>;
@@ -1374,7 +1374,7 @@ export type CreateTruckRoute = {
   origin: RouteTruckOriginFeaturePoint;
   /** Destination of a route. */
   destination: RouteDestinationFeaturePoint;
-  /** Optional via points of a route. */
+  /** Optional via points of a route. Limited to 25 points. */
   via?: Maybe<Array<RouteTruckViaFeaturePoint>>;
   /** Prioritized operators for a route calculation. */
   operators?: Maybe<RouteOperatorPreferences>;
@@ -1395,7 +1395,7 @@ export type CreateTruckRouteInput = {
   origin: RouteTruckOriginFeaturePointInput;
   /** Destination of a route. */
   destination: RouteDestinationFeaturePointInput;
-  /** Optional via points of a route. */
+  /** Optional via points of a route. Limited to 25 points. */
   via?: Maybe<Array<RouteTruckViaFeaturePointInput>>;
   /** Prioritized operators for a route calculation. */
   operators?: Maybe<RouteOperatorPreferencesInput>;
@@ -1779,6 +1779,20 @@ export enum DistanceUnit {
   /** Distance in miles. */
   MILE = "mile"
 }
+
+export type DrivingPreferencesMaximumSpeed = {
+  /** Numeric value of the user-defined maximum speed. */
+  value: Scalars["Float"];
+  /** Unit in which speed is measured. */
+  type: SpeedUnit;
+};
+
+export type DrivingPreferencesMaximumSpeedInput = {
+  /** Numeric value of the user-defined maximum speed. */
+  value: Scalars["Float"];
+  /** Unit in which speed is measured. */
+  type: SpeedUnit;
+};
 
 /** EVSE data which extends OCPI EVSE. */
 export type EVSE = {
@@ -2218,7 +2232,7 @@ export enum IsolineStatus {
 export type IsolineWeather = {
   /** Weather configuration applied to the isoline. */
   type: WeatherType;
-  /** [BETA] Custom weather conditions applied to the isoline. Only present when `type` is set to `CUSTOM`. */
+  /** Custom weather conditions applied to the isoline. If specified, overrides `weather.type`. */
   custom?: Maybe<IsolineWeatherCustomConditions>;
 };
 
@@ -2243,7 +2257,7 @@ export type IsolineWeatherCustomConditionsInput = {
 export type IsolineWeatherInput = {
   /** Weather configuration applied within the isoline. */
   type?: Maybe<WeatherType>;
-  /** [BETA] Custom weather conditions to apply within the isoline. Required only when `type` is `CUSTOM`. Must be omitted for other weather types. */
+  /** Custom weather conditions to apply within the isoline. If specified, overrides `weather.type`. */
   custom?: Maybe<IsolineWeatherCustomConditionsInput>;
 };
 
@@ -2624,21 +2638,31 @@ export type MatchedRouteDetailsSavingsaverage_energy_priceArgs = {
 };
 
 export type MatchedRouteDrivingPreferences = {
-  /** Factor to adjust the route's calculated average speed. Accepts values between 0.80 and 1.20. 1.0 is neutral. Values below 1.0 reduce speed (e.g. 0.95 is -5%), values above increase it. If provided in combination with style, this overrides the speed factor implied by the selected 'style'. */
-  speed_factor?: Maybe<Scalars["Float"]>;
-  /** Maximum speed to consider when generating the route. In the segments where legal speed is lower than this value, the legal speed will be used instead. If provided in combination with 'style, this overrides the maximum speed implied by the selected 'style'. */
-  maximum_speed?: Maybe<MaximumSpeed>;
-  /** Defines a driving style. If provided in combination with 'maximum_speed' or 'speed_factor', those values override the values defined by the selected 'style'. */
+  /** Route driving style. If `driving_preferences.custom` is specified, it overrides values implied by the selected `style`. */
   style?: Maybe<RouteDrivingStyle>;
+  /** [BETA] Custom driving style configuration. If specified, overrides `driving_preferences.style`. */
+  custom?: Maybe<RouteDrivingPreferencesCustom>;
+  /**
+   * Factor to adjust the route's calculated average speed. Accepts values between 0.80 and 1.20. 1.0 is neutral. Values below 1.0 reduce speed (e.g. 0.95 is -5%), values above increase it. If provided in combination with `style`, this overrides the speed factor implied by the selected `style`.
+   * @deprecated In favor of `driving_preferences.custom.speed_factor`.
+   */
+  speed_factor?: Maybe<Scalars["Float"]>;
+  /**
+   * Maximum speed to consider when generating the route. In the segments where legal speed is lower than this value, the legal speed will be used instead. If provided in combination with `style`, this overrides the maximum speed implied by the selected `style`.
+   * @deprecated In favor of `driving_preferences.custom.maximum_speed`.
+   */
+  maximum_speed?: Maybe<MaximumSpeed>;
 };
 
 export type MatchedRouteDrivingPreferencesInput = {
-  /** [BETA] Factor to adjust the route's calculated average speed. Accepts values between 0.80 and 1.20. 1.0 is neutral. Values below 1.0 reduce speed (e.g. 0.95 is -5%), values above increase it. If provided in combination with style, this overrides the speed factor implied by the selected 'style'. */
-  speed_factor?: Maybe<Scalars["Float"]>;
-  /** [BETA] Maximum speed to consider when generating the route. In the segments where legal speed is lower than this value, the legal speed will be used instead. If provided in combination with 'style, this overrides the maximum speed implied by the selected 'style'. */
-  maximum_speed?: Maybe<MaximumSpeedInput>;
-  /** [BETA] Defines a driving style. If provided in combination with 'maximum_speed' or 'speed_factor', those values override the values defined by the selected 'style'. */
+  /** [BETA] Route driving style. If `driving_preferences.custom` is specified, it overrides values implied by the selected `style`. */
   style?: Maybe<RouteDrivingStyle>;
+  /** [BETA] Custom driving style configuration. If specified, overrides `driving_preferences.style`. */
+  custom?: Maybe<RouteDrivingPreferencesCustomInput>;
+  /** [BETA] Factor to adjust the route's calculated average speed. Accepts values between 0.80 and 1.20. 1.0 is neutral. Values below 1.0 reduce speed (e.g. 0.95 is -5%), values above increase it. If provided in combination with `style`, this overrides the speed factor implied by the selected `style`. */
+  speed_factor?: Maybe<Scalars["Float"]>;
+  /** [BETA] Maximum speed to consider when generating the route. In the segments where legal speed is lower than this value, the legal speed will be used instead. If provided in combination with `style`, this overrides the maximum speed implied by the selected `style`. */
+  maximum_speed?: Maybe<MaximumSpeedInput>;
 };
 
 export type MatchedRouteMetadata = {
@@ -2882,7 +2906,7 @@ export type MatchedRouteViaPropertiesInput = {
 export type MatchedRouteWeather = {
   /** Weather configuration applied to the route. */
   type: WeatherType;
-  /** [BETA] Custom weather conditions applied to the route. Only present when 'type' is set to 'CUSTOM'. */
+  /** Custom weather conditions applied to the route. If specified, overrides `weather.type`. */
   custom?: Maybe<RouteWeatherCustomConditions>;
 };
 
@@ -3239,7 +3263,7 @@ export type NavigationRecalculateInput = {
   state_of_charge?: Maybe<StateOfChargeInput>;
   /** Origin location of a new route. */
   current_location: PointInput;
-  /** Via points of a new route. If this field is not sent, the original via points will be used. */
+  /** Optional via points for the navigation session route. If not provided, the original via points will be used. Limited to 25 points. */
   via?: Maybe<Array<NavigationViaFeaturePointInput>>;
   /** Telemetry data input. */
   telemetry?: Maybe<TelemetryInput>;
@@ -5623,28 +5647,58 @@ export type RouteDetailsTraffic = {
 };
 
 export type RouteDrivingPreferences = {
-  /** [BETA] Factor to adjust the route's calculated average speed. Accepts values between 0.80 and 1.20. 1.0 is neutral. Values below 1.0 reduce speed (e.g. 0.95 is -5%), values above increase it. If provided in combination with `style`, this overrides the speed factor implied by the selected `style`. */
-  speed_factor?: Maybe<Scalars["Float"]>;
-  /** [BETA] Maximum speed to consider when generating the route. In the segments where legal speed is lower than this value, the legal speed will be used instead. If provided in combination with `style`, this overrides the maximum speed implied by the selected `style`. */
-  maximum_speed?: Maybe<MaximumSpeed>;
-  /** [BETA] Defines a driving style. If provided in combination with `maximum_speed` or `speed_factor`, those values override the values defined by the selected `style`. */
+  /** [BETA] Route driving style. If `driving_preferences.custom` is specified, it overrides values implied by the selected `style`. */
   style?: Maybe<RouteDrivingStyle>;
+  /** [BETA] Custom driving style configuration. If specified, overrides `driving_preferences.style`. */
+  custom?: Maybe<RouteDrivingPreferencesCustom>;
+  /**
+   * [BETA] Factor to adjust the route's calculated average speed. Accepts values between 0.80 and 1.20. 1.0 is neutral. Values below 1.0 reduce speed (e.g. 0.95 is -5%), values above increase it. If provided in combination with `style`, this overrides the speed factor implied by the selected `style`.
+   * @deprecated In favor of `driving_preferences.custom.speed_factor`.
+   */
+  speed_factor?: Maybe<Scalars["Float"]>;
+  /**
+   * [BETA] Maximum speed to consider when generating the route. In the segments where legal speed is lower than this value, the legal speed will be used instead. If provided in combination with `style`, this overrides the maximum speed implied by the selected `style`.
+   * @deprecated In favor of `driving_preferences.custom.maximum_speed`.
+   */
+  maximum_speed?: Maybe<MaximumSpeed>;
+};
+
+/** Custom driving style configuration. */
+export type RouteDrivingPreferencesCustom = {
+  /** Factor to adjust the route's calculated average speed. Accepts values between 0.80 and 1.20. 1.0 is neutral. Values below 1.0 reduce speed (e.g. 0.95 is -5%), values above increase it. */
+  speed_factor?: Maybe<Scalars["Float"]>;
+  /** Maximum speed to consider when generating the route. In the segments where legal speed is lower than this value, the legal speed will be used instead. */
+  maximum_speed?: Maybe<DrivingPreferencesMaximumSpeed>;
+};
+
+/** Custom driving style configuration input. */
+export type RouteDrivingPreferencesCustomInput = {
+  /** Factor to adjust the route's calculated average speed. Accepts values between 0.80 and 1.20. 1.0 is neutral. Values below 1.0 reduce speed (e.g. 0.95 is -5%), values above increase it. */
+  speed_factor?: Maybe<Scalars["Float"]>;
+  /** Maximum speed to consider when generating the route. In the segments where legal speed is lower than this value, the legal speed will be used instead. */
+  maximum_speed?: Maybe<DrivingPreferencesMaximumSpeedInput>;
 };
 
 export type RouteDrivingPreferencesInput = {
+  /** [BETA] Route driving style. If `driving_preferences.custom` is specified, it overrides values implied by the selected `style`. */
+  style?: Maybe<RouteDrivingStyle>;
+  /** [BETA] Custom driving style configuration. If specified, overrides `driving_preferences.style`. */
+  custom?: Maybe<RouteDrivingPreferencesCustomInput>;
   /** [BETA] Factor to adjust the route's calculated average speed. Accepts values between 0.80 and 1.20. 1.0 is neutral. Values below 1.0 reduce speed (e.g. 0.95 is -5%), values above increase it. If provided in combination with `style`, this overrides the speed factor implied by the selected `style`. */
   speed_factor?: Maybe<Scalars["Float"]>;
   /** [BETA] Maximum speed to consider when generating the route. In the segments where legal speed is lower than this value, the legal speed will be used instead. If provided in combination with `style`, this overrides the maximum speed implied by the selected `style`. */
   maximum_speed?: Maybe<MaximumSpeedInput>;
-  /** [BETA] Defines a driving style. If provided in combination with `maximum_speed` or `speed_factor`, those values override the values defined by the selected `style`. */
-  style?: Maybe<RouteDrivingStyle>;
 };
 
 export enum RouteDrivingStyle {
   /** Lower average driving speed and lower energy consumption. Applies a speed limit of 110 km/h to all segments where a higher legal limit is allowed and reduces by 5% the route's average driving speed. */
   ECO = "eco",
   /** Higher average driving speed and higher energy consumption. Applies no speed limit and increases by 5% the route's average driving speed. */
-  SPORT = "sport"
+  SPORT = "sport",
+  /** Higher average driving speed. Uses legal speed limits but increases the route's normal average speed by 5% (`speed_factor`: 1.05). */
+  FAST = "fast",
+  /** Lower average driving speed. Sets a speed limit of 110 km/h (68 mph) to all segments where a higher legal limit is allowed and reduces by 5% the route's normal average speed (`speed_factor`: 0.95 and `maximum_speed`: 110 km/h / 68 mph). */
+  SLOW = "slow"
 }
 
 export type RouteEmbeddedEmissions = {
@@ -7322,7 +7376,7 @@ export enum RouteWarningCode {
 export type RouteWeather = {
   /** Weather configuration applied to the route. */
   type: WeatherType;
-  /** [BETA] Custom weather conditions applied to the route. Only present when `type` is set to `CUSTOM`. */
+  /** Custom weather conditions applied to the route. If specified, overrides `weather.type`. */
   custom?: Maybe<RouteWeatherCustomConditions>;
 };
 
@@ -7347,7 +7401,7 @@ export type RouteWeatherCustomConditionsInput = {
 export type RouteWeatherInput = {
   /** Weather configuration applied to the route. */
   type?: Maybe<WeatherType>;
-  /** [BETA] Custom weather conditions to apply to the route. Required only when `type` is `CUSTOM`. Must be omitted for other weather types. */
+  /** Custom weather conditions to apply to the route. If specified, overrides `weather.type`. */
   custom?: Maybe<RouteWeatherCustomConditionsInput>;
 };
 
@@ -10194,11 +10248,11 @@ export enum VolumeUnit {
 
 /** Type of weather conditions used in the route calculation. */
 export enum WeatherType {
-  /** Fixed seasonal preset representing typical summer weather conditions. Can't be used in combination with `weather.custom`. */
+  /** Fixed seasonal preset representing typical summer weather conditions. */
   SUMMER = "summer",
-  /** Fixed seasonal preset representing typical winter weather conditions. Can't be used in combination with `weather.custom`. */
+  /** Fixed seasonal preset representing typical winter weather conditions. */
   WINTER = "winter",
-  /** A dynamic preset that uses real weather data based on the route's departure time. Can't be used in combination with `weather.custom`. */
+  /** A dynamic preset that uses real weather data based on the route's departure time. */
   ACTUAL = "actual",
   /** Must be used in combination with `weather.custom` object. */
   CUSTOM = "custom"
