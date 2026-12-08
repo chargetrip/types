@@ -1,3 +1,10 @@
+# [1.78.0](https://github.com/chargetrip/types/compare/v1.77.0...v1.78.0) (2026-12-08)
+
+
+### Features
+
+* regenerate GraphQL types ([62c1719](https://github.com/chargetrip/types/commit/62c171960e0307e523200c07f368afa36f0ead63))
+
 # [1.77.0](https://github.com/chargetrip/types/compare/v1.76.0...v1.77.0) (2026-11-26)
 
 
